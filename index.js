@@ -1,6 +1,7 @@
 // Initializing Express App
 const express = require('express');
 const app = express();
+app.use(express.json());
 
 // Creating Empty Array of Tasks
 let tasks = [];
@@ -18,21 +19,27 @@ app.get('/tasks', (req, res) => {
 })
 
 // Route to add tasks
-app.get('/add-task/:slug', (req, res) => {
-    let task = req.params.slug;
+app.post('/add-task', (req, res) => {
+    let task = req.body.task;
+    if (task.length == 0) {
+        return res.status(400).send('Invalid Data');
+    }
+    console.log(task)
     if (tasks[tasks.length-1] != task) {
         tasks.push(task);
     }
     res.json({
+        status: 'Task added',
         tasks: tasks
     })
 })
 
 // Route to remove a specific task
-app.get('/remove-task/:slug', (req, res) => {
+app.delete('/remove-task/:slug', (req, res) => {
     let num = parseInt(req.params.slug);
-    tasks.splice(num-1, 1);
+    let removed = tasks.splice(num-1, 1);
     res.json({
+        removed_task: removed,
         tasks: tasks
     })
 })
